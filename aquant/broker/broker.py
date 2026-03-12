@@ -2,9 +2,9 @@ from aquant.broker.order import Order
 from aquant.broker.fill import Fill
 from aquant.broker.commission import CommissionModel
 from aquant.broker.matcher import SimpleMatcher
+from aquant.broker.validator import OrderValidator
 from aquant.portfolio.portfolio import Portfolio
 from aquant.data.bar import Bar
-from aquant.rules.base import MarketRule
 
 
 class Broker:
@@ -13,31 +13,30 @@ class Broker:
 
     它负责：
     - 接收订单
-    - 调用 MarketRule 校验订单
-    - 调用 Matcher 撮合
+    - 通过 OrderValidator 校验订单
+    - 通过 Matcher 撮合
     - 生成 Fill
+    - 调用日终结转
 
-    注意：
-    - Broker 不自己定义市场规则
-    - 市场规则由注入的 MarketRule 决定
+    Broker 本身不定义市场规则细节。
     """
 
     def __init__(
         self,
         commission_model: CommissionModel,
         matcher: SimpleMatcher,
-        market_rule: MarketRule
+        validator: OrderValidator
     ):
         self.commission_model = commission_model
         self.matcher = matcher
-        self.market_rule = market_rule
+        self.validator = validator
         self.active_orders: list[Order] = []
 
     def submit_order(self, order: Order, portfolio: Portfolio) -> None:
         """
-        提交订单，先由市场规则统一校验。
+        提交订单，先交给 Validator 校验。
         """
-        valid, reason = self.market_rule.validate_order(order, portfolio)
+        valid, reason = self.validator.validate(order, portfolio)
 
         if not valid:
             order.status = "REJECTED"
@@ -77,6 +76,7 @@ class Broker:
                 order.status = "FILLED"
                 fills.append(fill)
             else:
+                # 合法但当前未成交的订单继续保留
                 remaining_orders.append(order)
 
         self.active_orders = remaining_orders
@@ -84,9 +84,9 @@ class Broker:
 
     def end_of_day(self, portfolio: Portfolio) -> None:
         """
-        日终时由规则系统执行结转。
+        日终结转交给市场规则处理。
         """
-        self.market_rule.on_end_of_day(portfolio)
+        self.validator.market_rule.on_end_of_day(portfolio)
 
 if __name__ == "__main__":
     from datetime import datetime

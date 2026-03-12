@@ -4,14 +4,15 @@ from aquant.data.bar import Bar
 from aquant.data.feed import DataFeed
 from aquant.broker.commission import CommissionModel
 from aquant.broker.matcher import SimpleMatcher
+from aquant.broker.validator import OrderValidator
 from aquant.broker.broker import Broker
 from aquant.portfolio.portfolio import Portfolio
 from aquant.core.engine import BacktestEngine
 from aquant.examples.buy_and_hold import BuyAndHoldStrategy
+from aquant.rules.cn_stock import CNStockRule
 
 
 def main():
-    # 构造几天模拟数据
     data = {
         datetime(2024, 1, 2): [
             Bar(
@@ -48,14 +49,20 @@ def main():
         ],
     }
 
-    # 创建各模块
+    rule = CNStockRule()
+
     feed = DataFeed(data)
     strategy = BuyAndHoldStrategy(target_symbol="600000.SH", qty=100)
+
+    matcher = SimpleMatcher(market_rule=rule)
+    validator = OrderValidator(market_rule=rule)
+
     broker = Broker(
         commission_model=CommissionModel(),
-        matcher=SimpleMatcher()
+        matcher=matcher,
+        validator=validator
     )
-    portfolio = Portfolio(initial_cash=100000)
+    portfolio = Portfolio(initial_cash=100000, market_rule=rule)
 
     engine = BacktestEngine(
         feed=feed,

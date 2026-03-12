@@ -4,6 +4,7 @@ from aquant.data.bar import Bar
 from aquant.data.feed import DataFeed
 from aquant.broker.commission import CommissionModel
 from aquant.broker.matcher import SimpleMatcher
+from aquant.broker.validator import OrderValidator
 from aquant.broker.broker import Broker
 from aquant.portfolio.portfolio import Portfolio
 from aquant.core.engine import BacktestEngine
@@ -52,10 +53,14 @@ def main():
 
     feed = DataFeed(data)
     strategy = BuyThenSellNextDayStrategy(target_symbol="600000.SH")
+
+    matcher = SimpleMatcher(market_rule=rule)
+    validator = OrderValidator(market_rule=rule)
+
     broker = Broker(
         commission_model=CommissionModel(),
-        matcher=SimpleMatcher(),
-        market_rule=rule
+        matcher=matcher,
+        validator=validator
     )
     portfolio = Portfolio(initial_cash=100000, market_rule=rule)
 
