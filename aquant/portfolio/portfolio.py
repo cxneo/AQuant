@@ -13,6 +13,7 @@ class Portfolio:
     - 成交后的记账
     - 总权益计算
     - 净值快照记录
+    - 成交历史记录
 
     注意：
     - Portfolio 只负责记账
@@ -25,6 +26,7 @@ class Portfolio:
         self.cash = initial_cash
         self.positions: Dict[str, Position] = {}
         self.history_nav = []
+        self.fill_history: list[Fill] = []
         self.market_rule = market_rule
 
     def get_position(self, symbol: str) -> Position:
@@ -40,6 +42,9 @@ class Portfolio:
         """
         根据成交结果更新账户。
         """
+        # 记录成交历史
+        self.fill_history.append(fill)
+
         pos = self.get_position(fill.symbol)
 
         if fill.side == "BUY":
@@ -59,7 +64,6 @@ class Portfolio:
             if self.market_rule is not None:
                 self.market_rule.on_buy_fill(pos, fill.qty)
             else:
-                # 没传市场规则时，默认按 T+0 处理
                 pos.sellable_qty += fill.qty
 
         elif fill.side == "SELL":
@@ -92,25 +96,21 @@ if __name__ == "__main__":
     from datetime import datetime
     from aquant.portfolio.portfolio import Portfolio
     from aquant.broker.fill import Fill
-    from aquant.rules.cn_stock import CNStockRule
 
-    rule = CNStockRule()
-    portfolio = Portfolio(initial_cash=100000, market_rule=rule)
+    portfolio = Portfolio(initial_cash=100000)
 
-    buy_fill = Fill(
+    fill = Fill(
         order_id="o1",
         symbol="600000.SH",
         side="BUY",
         qty=100,
         price=10.0,
         dt=datetime(2024, 1, 2),
-        commission=1.0,
+        commission=0.3,
         tax=0.0
     )
 
-    portfolio.on_fill(buy_fill)
+    portfolio.on_fill(fill)
 
-    pos = portfolio.get_position("600000.SH")
-    print("总持仓:", pos.qty)
-    print("可卖数量:", pos.sellable_qty)
-    print("今日买入数量:", pos.today_buy_qty)
+    print("成交历史长度:", len(portfolio.fill_history))
+    print("第一笔成交:", portfolio.fill_history[0])

@@ -17,6 +17,7 @@ class BacktestEngine:
     - 更新账户
     - 记录快照
     - 触发日终结转
+    - 运行 analyzers
     """
 
     def __init__(
@@ -24,12 +25,15 @@ class BacktestEngine:
         feed: DataFeed,
         strategy: Strategy,
         broker: Broker,
-        portfolio: Portfolio
+        portfolio: Portfolio,
+        analyzers: list | None = None
     ):
         self.feed = feed
         self.strategy = strategy
         self.broker = broker
         self.portfolio = portfolio
+        self.analyzers = analyzers or []
+        self.analysis_results: dict = {}
 
     def run(self) -> Portfolio:
         self.strategy.on_start()
@@ -67,4 +71,9 @@ class BacktestEngine:
             self.broker.end_of_day(self.portfolio)
 
         self.strategy.on_finish()
+
+        # 9. 统一运行 analyzers
+        for analyzer in self.analyzers:
+            self.analysis_results[analyzer.name] = analyzer.analyze(self.portfolio)
+
         return self.portfolio
