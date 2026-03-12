@@ -8,11 +8,7 @@ class Bar:
     """
     表示一根K线数据。
 
-    这是量化回测里最基础的数据对象之一。
-    DataFeed 会不断产出 Bar，
-    Strategy 会读取 Bar，
-    Broker 会用 Bar 做撮合，
-    Portfolio 会用 Bar 做盯市。
+    这是量化回测中的基础数据对象。
 
     字段说明：
     - dt: bar 对应的时间
@@ -20,7 +16,10 @@ class Bar:
     - open/high/low/close: OHLC 价格
     - volume: 成交量
     - amount: 成交额（可选）
-    - paused: 是否停牌（默认 False）
+    - prev_close: 昨收价（非常重要，用于涨跌停、涨跌幅等计算）
+        - 国内市场很多规则都不是基于当前 close，而是基于“昨收”
+        - 如果数据模型里没有这个字段，后面很多功能都只能“近似”。
+    - paused: 是否停牌
     """
     dt: datetime
     symbol: str
@@ -30,6 +29,7 @@ class Bar:
     close: float
     volume: float
     amount: Optional[float] = None
+    prev_close: Optional[float] = None
     paused: bool = False
 
 if __name__ == "__main__":
@@ -43,7 +43,9 @@ if __name__ == "__main__":
         high=10.5,
         low=9.8,
         close=10.2,
-        volume=100000
+        volume=100000,
+        prev_close=10.0
     )
 
     print(bar)
+    print("昨收:", bar.prev_close)

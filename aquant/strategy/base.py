@@ -1,44 +1,36 @@
 from aquant.broker.order import Order
+from aquant.core.context import Context
 
 
 class Strategy:
     """
     策略基类。
 
-    子类应该重写：
+    所有策略都应继承它，并重写：
     - on_start()
     - on_bars()
     - on_finish()
 
-    Strategy 只负责产生订单，不负责记账。
+    设计原则：
+    - 策略只负责生成订单
+    - 策略不直接修改账户
+    - 策略通过 context 获取历史数据和运行环境
     """
 
-    def __init__(self):
+    def __init__(self, context: Context):
+        self.context = context
         self._pending_orders: list[Order] = []
 
     def on_start(self):
-        """
-        回测开始时调用一次。
-        """
         pass
 
     def on_bars(self, dt, bars, portfolio):
-        """
-        每个时点调用一次。
-        子类应重写该方法来实现策略逻辑。
-        """
         pass
 
     def on_finish(self):
-        """
-        回测结束时调用一次。
-        """
         pass
 
     def buy(self, symbol: str, qty: int, dt, limit_price=None):
-        """
-        生成买单。
-        """
         order = Order(
             symbol=symbol,
             side="BUY",
@@ -50,9 +42,6 @@ class Strategy:
         self._pending_orders.append(order)
 
     def sell(self, symbol: str, qty: int, dt, limit_price=None):
-        """
-        生成卖单。
-        """
         order = Order(
             symbol=symbol,
             side="SELL",
@@ -64,9 +53,6 @@ class Strategy:
         self._pending_orders.append(order)
 
     def drain_orders(self):
-        """
-        取出当前轮生成的所有订单，并清空缓存。
-        """
         orders = self._pending_orders[:]
         self._pending_orders.clear()
         return orders

@@ -4,13 +4,11 @@ from aquant.strategy.base import Strategy
 class BuyAndHoldStrategy(Strategy):
     """
     最简单的买入持有策略：
-
-    - 第一次看到目标标的时买入
-    - 后续不再重复买入
+    第一次看到目标标的时买入，后续不再重复买。
     """
 
-    def __init__(self, target_symbol: str, qty: int):
-        super().__init__()
+    def __init__(self, context, target_symbol: str, qty: int):
+        super().__init__(context=context)
         self.target_symbol = target_symbol
         self.qty = qty
         self.has_bought = False

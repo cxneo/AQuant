@@ -15,11 +15,7 @@ class CNStockRule(MarketRule):
     3. 卖出不能超过可卖数量
     4. 买入后当天不可卖（T+1）
     5. 日终后将 today_buy_qty 转为 sellable_qty
-    6. 提供简化版涨跌停价格接口（默认按 10%）
-
-    注意：
-    当前涨跌停价格仅作为框架结构演示，
-    后续会引入 prev_close、板块、ST 等更精确规则。
+    6. 涨跌停边界基于 prev_close 计算（当前简化为 10%）
     """
 
     def validate_order(self, order: Order, portfolio: Portfolio) -> tuple[bool, str]:
@@ -35,7 +31,6 @@ class CNStockRule(MarketRule):
             if order.qty > pos.sellable_qty:
                 return False, "卖出数量超过当前可卖数量"
 
-        # 限价单必须给出正数价格
         if order.order_type == "LIMIT":
             if order.limit_price is None:
                 return False, "限价单必须提供 limit_price"
@@ -55,14 +50,37 @@ class CNStockRule(MarketRule):
 
     def get_price_limits(self, bar: Bar) -> tuple[float | None, float | None]:
         """
-        简化处理：
-        默认按当前 close 的 ±10% 近似涨跌停边界。
+        基于昨收价计算涨跌停边界。
 
-        注意：
-        这里只是让结构先成立。
-        后续我们会把 Bar 扩展出 prev_close，
-        然后改成基于 prev_close 计算。
+        当前简化为：
+        - 跌停 = prev_close * 0.9
+        - 涨停 = prev_close * 1.1
+
+        如果 prev_close 缺失，则返回 (None, None)，表示暂不做涨跌停限制。
         """
-        down_limit = round(bar.close * 0.9, 2)
-        up_limit = round(bar.close * 1.1, 2)
+        if bar.prev_close is None or bar.prev_close <= 0:
+            return None, None
+
+        down_limit = round(bar.prev_close * 0.9, 2)
+        up_limit = round(bar.prev_close * 1.1, 2)
         return down_limit, up_limit
+
+if __name__ == "__main__":
+    from datetime import datetime
+    from aquant.rules.cn_stock import CNStockRule
+    from aquant.data.bar import Bar
+
+    rule = CNStockRule()
+
+    bar = Bar(
+        dt=datetime(2024, 1, 2),
+        symbol="600000.SH",
+        open=10.0,
+        high=10.5,
+        low=9.8,
+        close=10.2,
+        volume=100000,
+        prev_close=10.0
+    )
+
+    print(rule.get_price_limits(bar))

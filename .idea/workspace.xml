@@ -1,17 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="ChangeListManager">
-    <list default="true" id="1f7eba96-08a4-44fb-b17d-9148fe12bbad" name="Changes" comment="MarketRule 规则基类&#10;CNStockRule 中国股票规则实现&#10;Portfolio 支持“今日买入数量”和“次日可卖”&#10;Broker 改为调用规则类，而不是自己写死逻辑&#10;Engine 支持“日终结转”&#10;一组验证脚本和测试，确保 T+1 真正生效">
-      <change afterPath="$PROJECT_DIR$/aquant/broker/validator.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tests/test_matcher_and_validator.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/说明/step3.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/aquant/broker/broker.py" beforeDir="false" afterPath="$PROJECT_DIR$/aquant/broker/broker.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/aquant/broker/matcher.py" beforeDir="false" afterPath="$PROJECT_DIR$/aquant/broker/matcher.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/aquant/rules/base.py" beforeDir="false" afterPath="$PROJECT_DIR$/aquant/rules/base.py" afterDir="false" />
+    <list default="true" id="1f7eba96-08a4-44fb-b17d-9148fe12bbad" name="Changes" comment="Broker 继续瘦身&#10;MarketRule 继续只管规则&#10;新增 OrderValidator，专门负责“这单能不能报”&#10;Matcher 继续专门负责“这单能不能成”&#10;初步支持：&#10;停牌不可成交&#10;涨跌停边界判断&#10;限价单合理校验">
+      <change afterPath="$PROJECT_DIR$/aquant/core/context.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/aquant/examples/run_sma_demo.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/aquant/examples/sma_cross.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/tests/test_context_and_bar.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/说明/step4.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/aquant/core/engine.py" beforeDir="false" afterPath="$PROJECT_DIR$/aquant/core/engine.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/aquant/data/bar.py" beforeDir="false" afterPath="$PROJECT_DIR$/aquant/data/bar.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/aquant/examples/buy_and_hold.py" beforeDir="false" afterPath="$PROJECT_DIR$/aquant/examples/buy_and_hold.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/aquant/examples/t1_strategy.py" beforeDir="false" afterPath="$PROJECT_DIR$/aquant/examples/t1_strategy.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/aquant/rules/cn_stock.py" beforeDir="false" afterPath="$PROJECT_DIR$/aquant/rules/cn_stock.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/aquant/strategy/base.py" beforeDir="false" afterPath="$PROJECT_DIR$/aquant/strategy/base.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/run_demo.py" beforeDir="false" afterPath="$PROJECT_DIR$/run_demo.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/run_t1_demo.py" beforeDir="false" afterPath="$PROJECT_DIR$/run_t1_demo.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/test_cn_stock_rule.py" beforeDir="false" afterPath="$PROJECT_DIR$/tests/test_cn_stock_rule.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -42,6 +45,8 @@
     "ModuleVcsDetector.initialDetectionPerformed": "true",
     "Python tests.Python tests for test_cn_stock_rule.test_cn_stock_buy_should_not_be_sellable_same_day.executor": "Run",
     "Python tests.Python tests for test_cn_stock_rule.test_cn_stock_position_should_be_sellable_next_day_after_eod.executor": "Run",
+    "Python tests.Python tests for tests.test_context_and_bar.test_cn_stock_rule_should_use_prev_close_for_price_limits.executor": "Run",
+    "Python tests.Python tests for tests.test_context_and_bar.test_context_should_store_bar_history.executor": "Run",
     "Python tests.Python tests for tests.test_matcher_and_validator.test_limit_order_should_match_when_price_in_bar_range.executor": "Run",
     "Python tests.Python tests for tests.test_matcher_and_validator.test_limit_order_should_not_match_when_price_outside_bar_range.executor": "Run",
     "Python tests.Python tests for tests.test_matcher_and_validator.test_paused_bar_should_not_match_any_order.executor": "Run",
@@ -53,6 +58,7 @@
     "Python.broker.executor": "Run",
     "Python.cn_stock.executor": "Run",
     "Python.commission.executor": "Run",
+    "Python.context.executor": "Run",
     "Python.feed.executor": "Run",
     "Python.fill.executor": "Run",
     "Python.matcher.executor": "Run",
@@ -60,6 +66,7 @@
     "Python.portfolio.executor": "Run",
     "Python.position.executor": "Run",
     "Python.run_demo.executor": "Run",
+    "Python.run_sma_demo.executor": "Run",
     "Python.run_t1_demo.executor": "Run",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
@@ -73,8 +80,77 @@
       <recent name="$PROJECT_DIR$/aquant/examples" />
     </key>
   </component>
-  <component name="RunManager" selected="Python tests.Python tests for tests.test_matcher_and_validator.test_limit_order_should_match_when_price_in_bar_range">
-    <configuration name="Python tests for tests.test_matcher_and_validator.test_limit_order_should_match_when_price_in_bar_range" type="tests" factoryName="Autodetect" temporary="true" nameIsGenerated="true">
+  <component name="RunManager" selected="Python tests.Python tests for tests.test_context_and_bar.test_cn_stock_rule_should_use_prev_close_for_price_limits">
+    <configuration name="context" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+      <module name="AQuant" />
+      <option name="ENV_FILES" value="" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
+      <option name="SDK_HOME" value="" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/aquant/core" />
+      <option name="IS_MODULE_SDK" value="true" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <option name="RUN_TOOL" value="" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/aquant/core/context.py" />
+      <option name="PARAMETERS" value="" />
+      <option name="SHOW_COMMAND_LINE" value="false" />
+      <option name="EMULATE_TERMINAL" value="false" />
+      <option name="MODULE_MODE" value="false" />
+      <option name="REDIRECT_INPUT" value="false" />
+      <option name="INPUT_FILE" value="" />
+      <method v="2" />
+    </configuration>
+    <configuration name="run_sma_demo" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+      <module name="AQuant" />
+      <option name="ENV_FILES" value="" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
+      <option name="SDK_HOME" value="" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/aquant/examples" />
+      <option name="IS_MODULE_SDK" value="true" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <option name="RUN_TOOL" value="" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/aquant/examples/run_sma_demo.py" />
+      <option name="PARAMETERS" value="" />
+      <option name="SHOW_COMMAND_LINE" value="false" />
+      <option name="EMULATE_TERMINAL" value="false" />
+      <option name="MODULE_MODE" value="false" />
+      <option name="REDIRECT_INPUT" value="false" />
+      <option name="INPUT_FILE" value="" />
+      <method v="2" />
+    </configuration>
+    <configuration name="run_t1_demo" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+      <module name="AQuant" />
+      <option name="ENV_FILES" value="" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
+      <option name="SDK_HOME" value="" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+      <option name="IS_MODULE_SDK" value="true" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <option name="RUN_TOOL" value="" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/run_t1_demo.py" />
+      <option name="PARAMETERS" value="" />
+      <option name="SHOW_COMMAND_LINE" value="false" />
+      <option name="EMULATE_TERMINAL" value="false" />
+      <option name="MODULE_MODE" value="false" />
+      <option name="REDIRECT_INPUT" value="false" />
+      <option name="INPUT_FILE" value="" />
+      <method v="2" />
+    </configuration>
+    <configuration name="Python tests for tests.test_context_and_bar.test_cn_stock_rule_should_use_prev_close_for_price_limits" type="tests" factoryName="Autodetect" temporary="true" nameIsGenerated="true">
       <module name="AQuant" />
       <option name="ENV_FILES" value="" />
       <option name="INTERPRETER_OPTIONS" value="" />
@@ -86,11 +162,11 @@
       <option name="ADD_SOURCE_ROOTS" value="true" />
       <option name="RUN_TOOL" value="" />
       <option name="_new_additionalArguments" value="&quot;&quot;" />
-      <option name="_new_target" value="&quot;tests.test_matcher_and_validator.test_limit_order_should_match_when_price_in_bar_range&quot;" />
+      <option name="_new_target" value="&quot;tests.test_context_and_bar.test_cn_stock_rule_should_use_prev_close_for_price_limits&quot;" />
       <option name="_new_targetType" value="&quot;PYTHON&quot;" />
       <method v="2" />
     </configuration>
-    <configuration name="Python tests for tests.test_matcher_and_validator.test_limit_order_should_not_match_when_price_outside_bar_range" type="tests" factoryName="Autodetect" temporary="true" nameIsGenerated="true">
+    <configuration name="Python tests for tests.test_context_and_bar.test_context_should_store_bar_history" type="tests" factoryName="Autodetect" temporary="true" nameIsGenerated="true">
       <module name="AQuant" />
       <option name="ENV_FILES" value="" />
       <option name="INTERPRETER_OPTIONS" value="" />
@@ -102,65 +178,17 @@
       <option name="ADD_SOURCE_ROOTS" value="true" />
       <option name="RUN_TOOL" value="" />
       <option name="_new_additionalArguments" value="&quot;&quot;" />
-      <option name="_new_target" value="&quot;tests.test_matcher_and_validator.test_limit_order_should_not_match_when_price_outside_bar_range&quot;" />
-      <option name="_new_targetType" value="&quot;PYTHON&quot;" />
-      <method v="2" />
-    </configuration>
-    <configuration name="Python tests for tests.test_matcher_and_validator.test_paused_bar_should_not_match_any_order" type="tests" factoryName="Autodetect" temporary="true" nameIsGenerated="true">
-      <module name="AQuant" />
-      <option name="ENV_FILES" value="" />
-      <option name="INTERPRETER_OPTIONS" value="" />
-      <option name="PARENT_ENVS" value="true" />
-      <option name="SDK_HOME" value="" />
-      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
-      <option name="IS_MODULE_SDK" value="true" />
-      <option name="ADD_CONTENT_ROOTS" value="true" />
-      <option name="ADD_SOURCE_ROOTS" value="true" />
-      <option name="RUN_TOOL" value="" />
-      <option name="_new_additionalArguments" value="&quot;&quot;" />
-      <option name="_new_target" value="&quot;tests.test_matcher_and_validator.test_paused_bar_should_not_match_any_order&quot;" />
-      <option name="_new_targetType" value="&quot;PYTHON&quot;" />
-      <method v="2" />
-    </configuration>
-    <configuration name="Python tests for tests.test_matcher_and_validator.test_validator_should_reject_invalid_lot_size" type="tests" factoryName="Autodetect" temporary="true" nameIsGenerated="true">
-      <module name="AQuant" />
-      <option name="ENV_FILES" value="" />
-      <option name="INTERPRETER_OPTIONS" value="" />
-      <option name="PARENT_ENVS" value="true" />
-      <option name="SDK_HOME" value="" />
-      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
-      <option name="IS_MODULE_SDK" value="true" />
-      <option name="ADD_CONTENT_ROOTS" value="true" />
-      <option name="ADD_SOURCE_ROOTS" value="true" />
-      <option name="RUN_TOOL" value="" />
-      <option name="_new_additionalArguments" value="&quot;&quot;" />
-      <option name="_new_target" value="&quot;tests.test_matcher_and_validator.test_validator_should_reject_invalid_lot_size&quot;" />
-      <option name="_new_targetType" value="&quot;PYTHON&quot;" />
-      <method v="2" />
-    </configuration>
-    <configuration name="Python tests for tests.test_matcher_and_validator.test_validator_should_reject_limit_order_without_price" type="tests" factoryName="Autodetect" temporary="true" nameIsGenerated="true">
-      <module name="AQuant" />
-      <option name="ENV_FILES" value="" />
-      <option name="INTERPRETER_OPTIONS" value="" />
-      <option name="PARENT_ENVS" value="true" />
-      <option name="SDK_HOME" value="" />
-      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
-      <option name="IS_MODULE_SDK" value="true" />
-      <option name="ADD_CONTENT_ROOTS" value="true" />
-      <option name="ADD_SOURCE_ROOTS" value="true" />
-      <option name="RUN_TOOL" value="" />
-      <option name="_new_additionalArguments" value="&quot;&quot;" />
-      <option name="_new_target" value="&quot;tests.test_matcher_and_validator.test_validator_should_reject_limit_order_without_price&quot;" />
+      <option name="_new_target" value="&quot;tests.test_context_and_bar.test_context_should_store_bar_history&quot;" />
       <option name="_new_targetType" value="&quot;PYTHON&quot;" />
       <method v="2" />
     </configuration>
     <recent_temporary>
       <list>
-        <item itemvalue="Python tests.Python tests for tests.test_matcher_and_validator.test_limit_order_should_match_when_price_in_bar_range" />
-        <item itemvalue="Python tests.Python tests for tests.test_matcher_and_validator.test_limit_order_should_not_match_when_price_outside_bar_range" />
-        <item itemvalue="Python tests.Python tests for tests.test_matcher_and_validator.test_paused_bar_should_not_match_any_order" />
-        <item itemvalue="Python tests.Python tests for tests.test_matcher_and_validator.test_validator_should_reject_invalid_lot_size" />
-        <item itemvalue="Python tests.Python tests for tests.test_matcher_and_validator.test_validator_should_reject_limit_order_without_price" />
+        <item itemvalue="Python tests.Python tests for tests.test_context_and_bar.test_cn_stock_rule_should_use_prev_close_for_price_limits" />
+        <item itemvalue="Python tests.Python tests for tests.test_context_and_bar.test_context_should_store_bar_history" />
+        <item itemvalue="Python.run_t1_demo" />
+        <item itemvalue="Python.run_sma_demo" />
+        <item itemvalue="Python.context" />
       </list>
     </recent_temporary>
   </component>
@@ -203,14 +231,23 @@
       <option name="project" value="LOCAL" />
       <updated>1773328823418</updated>
     </task>
-    <option name="localTasksCounter" value="4" />
+    <task id="LOCAL-00004" summary="Broker 继续瘦身&#10;MarketRule 继续只管规则&#10;新增 OrderValidator，专门负责“这单能不能报”&#10;Matcher 继续专门负责“这单能不能成”&#10;初步支持：&#10;停牌不可成交&#10;涨跌停边界判断&#10;限价单合理校验">
+      <option name="closed" value="true" />
+      <created>1773329368572</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1773329368572</updated>
+    </task>
+    <option name="localTasksCounter" value="5" />
     <servers />
   </component>
   <component name="VcsManagerConfiguration">
     <MESSAGE value="init" />
     <MESSAGE value="实现框架雏形：&#10;规范项目结构&#10;基础领域对象&#10;账户持仓管理&#10;Broker 与撮合器&#10;数据推进器&#10;策略基类&#10;回测引擎&#10;示例策略&#10;最基础自动化测试" />
     <MESSAGE value="MarketRule 规则基类&#10;CNStockRule 中国股票规则实现&#10;Portfolio 支持“今日买入数量”和“次日可卖”&#10;Broker 改为调用规则类，而不是自己写死逻辑&#10;Engine 支持“日终结转”&#10;一组验证脚本和测试，确保 T+1 真正生效" />
-    <option name="LAST_COMMIT_MESSAGE" value="MarketRule 规则基类&#10;CNStockRule 中国股票规则实现&#10;Portfolio 支持“今日买入数量”和“次日可卖”&#10;Broker 改为调用规则类，而不是自己写死逻辑&#10;Engine 支持“日终结转”&#10;一组验证脚本和测试，确保 T+1 真正生效" />
+    <MESSAGE value="Broker 继续瘦身&#10;MarketRule 继续只管规则&#10;新增 OrderValidator，专门负责“这单能不能报”&#10;Matcher 继续专门负责“这单能不能成”&#10;初步支持：&#10;停牌不可成交&#10;涨跌停边界判断&#10;限价单合理校验" />
+    <option name="LAST_COMMIT_MESSAGE" value="Broker 继续瘦身&#10;MarketRule 继续只管规则&#10;新增 OrderValidator，专门负责“这单能不能报”&#10;Matcher 继续专门负责“这单能不能成”&#10;初步支持：&#10;停牌不可成交&#10;涨跌停边界判断&#10;限价单合理校验" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
