@@ -1,11 +1,17 @@
+from aquant.config.broker import BrokerConfig
+
+
 class CommissionModel:
     """
     费用模型。
 
-    当前第一阶段使用一个非常简单的费用模型：
-    - 佣金：成交额 * 0.0003
-    - 印花税：卖出时成交额 * 0.001
+    通过 BrokerConfig 驱动：
+    - 佣金：成交额 * commission_rate
+    - 印花税：卖出时成交额 * tax_rate
     """
+
+    def __init__(self, config: BrokerConfig):
+        self.config = config
 
     def calc(self, side: str, price: float, qty: int) -> tuple[float, float]:
         """
@@ -16,14 +22,20 @@ class CommissionModel:
         - tax: 税费
         """
         turnover = price * qty
-        commission = turnover * 0.0003
-        tax = turnover * 0.001 if side == "SELL" else 0.0
+        commission = turnover * self.config.commission_rate
+        tax = turnover * self.config.tax_rate if side == "SELL" else 0.0
         return commission, tax
 
 if __name__ == "__main__":
     from aquant.broker.commission import CommissionModel
+    from aquant.config.broker import BrokerConfig
 
-    cm = CommissionModel()
+    broker_cfg = BrokerConfig(
+        commission_rate=0.0002,
+        tax_rate=0.001
+    )
+
+    cm = CommissionModel(config=broker_cfg)
 
     print(cm.calc("BUY", 10.0, 100))
     print(cm.calc("SELL", 10.0, 100))

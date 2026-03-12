@@ -7,8 +7,8 @@ class BuyAndHoldStrategy(Strategy):
     第一次看到目标标的时买入，后续不再重复买。
     """
 
-    def __init__(self, context, target_symbol: str, qty: int):
-        super().__init__(context=context)
+    def __init__(self, context, target_symbol: str, qty: int, lot_size: int = 100):
+        super().__init__(context=context, lot_size=lot_size)
         self.target_symbol = target_symbol
         self.qty = qty
         self.has_bought = False
