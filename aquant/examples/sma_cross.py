@@ -1,4 +1,5 @@
 from aquant.strategy.base import Strategy
+from aquant.indicators.sma import SMA
 
 
 class SmaCrossStrategy(Strategy):
@@ -8,7 +9,9 @@ class SmaCrossStrategy(Strategy):
     - 短均线上穿长均线：买入
     - 短均线下穿长均线：卖出
 
-    当前版本使用 DataLine / DataSymbolView 风格访问数据。
+    当前版本使用：
+    - DataLine 访问数据
+    - SMA 指标对象计算均线
     """
 
     def __init__(
@@ -24,20 +27,22 @@ class SmaCrossStrategy(Strategy):
         self.short_window = short_window
         self.long_window = long_window
 
-    def on_bars(self, dt, bars, portfolio):
         d = self.context.data.symbol(self.target_symbol)
-        closes = d.close.get(self.long_window)
+        self.sma_short = SMA(d.close, period=self.short_window)
+        self.sma_long = SMA(d.close, period=self.long_window)
 
-        if len(closes) < self.long_window:
+    def on_bars(self, dt, bars, portfolio):
+        short_value = self.sma_short[0]
+        long_value = self.sma_long[0]
+
+        # 历史不足时不交易
+        if short_value is None or long_value is None:
             return
-
-        short_ma = sum(closes[-self.short_window:]) / self.short_window
-        long_ma = sum(closes[-self.long_window:]) / self.long_window
 
         pos = portfolio.get_position(self.target_symbol)
 
-        if short_ma > long_ma and pos.qty == 0:
+        if short_value > long_value and pos.qty == 0:
             self.buy(symbol=self.target_symbol, qty=100, dt=dt)
 
-        elif short_ma < long_ma and pos.sellable_qty > 0:
+        elif short_value < long_value and pos.sellable_qty > 0:
             self.sell(symbol=self.target_symbol, qty=pos.sellable_qty, dt=dt)
