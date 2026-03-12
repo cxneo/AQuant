@@ -1,0 +1,80 @@
+from datetime import datetime
+
+from aquant.data.bar import Bar
+from aquant.data.feed import DataFeed
+from aquant.broker.commission import CommissionModel
+from aquant.broker.matcher import SimpleMatcher
+from aquant.broker.broker import Broker
+from aquant.portfolio.portfolio import Portfolio
+from aquant.core.engine import BacktestEngine
+from aquant.examples.buy_and_hold import BuyAndHoldStrategy
+
+
+def main():
+    # 构造几天模拟数据
+    data = {
+        datetime(2024, 1, 2): [
+            Bar(
+                dt=datetime(2024, 1, 2),
+                symbol="600000.SH",
+                open=10.0,
+                high=10.5,
+                low=9.8,
+                close=10.2,
+                volume=100000
+            )
+        ],
+        datetime(2024, 1, 3): [
+            Bar(
+                dt=datetime(2024, 1, 3),
+                symbol="600000.SH",
+                open=10.3,
+                high=10.8,
+                low=10.1,
+                close=10.7,
+                volume=120000
+            )
+        ],
+        datetime(2024, 1, 4): [
+            Bar(
+                dt=datetime(2024, 1, 4),
+                symbol="600000.SH",
+                open=10.6,
+                high=11.0,
+                low=10.5,
+                close=10.9,
+                volume=90000
+            )
+        ],
+    }
+
+    # 创建各模块
+    feed = DataFeed(data)
+    strategy = BuyAndHoldStrategy(target_symbol="600000.SH", qty=100)
+    broker = Broker(
+        commission_model=CommissionModel(),
+        matcher=SimpleMatcher()
+    )
+    portfolio = Portfolio(initial_cash=100000)
+
+    engine = BacktestEngine(
+        feed=feed,
+        strategy=strategy,
+        broker=broker,
+        portfolio=portfolio
+    )
+
+    result = engine.run()
+
+    print("========== 回测结果 ==========")
+    print("最终现金:", result.cash)
+    print("最终总市值:", result.total_market_value())
+    print("最终总权益:", result.total_equity())
+    print("持仓详情:", result.positions)
+    print("净值快照:")
+    for row in result.history_nav:
+        print(row)
+
+
+if __name__ == "__main__":
+    main()
