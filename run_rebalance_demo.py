@@ -64,15 +64,15 @@ def main():
 
     result = engine.run()
 
-    print("========== Rebalance 回测结果 ==========")
-    print("最终现金:", result.cash)
-    print("最终总市值:", result.total_market_value())
-    print("最终总权益:", result.total_equity())
-    print("持仓详情:", result.positions)
+    print("========== Rebalance 回测摘要 ==========")
+    print(result.summary())
 
     print("\n========== Analyzer 结果 ==========")
-    for name, value in engine.analysis_results.items():
+    for name, value in result.analysis.items():
         print(name, "=>", value)
+
+    print("\n========== 持仓详情 ==========")
+    print(result.portfolio.positions)
 
     print("\n========== 净值快照 ==========")
     for row in result.history_nav:

@@ -2,6 +2,7 @@ from aquant.data.feed import DataFeed
 from aquant.strategy.base import Strategy
 from aquant.broker.broker import Broker
 from aquant.portfolio.portfolio import Portfolio
+from aquant.core.result import BacktestResult
 
 
 class BacktestEngine:
@@ -18,6 +19,7 @@ class BacktestEngine:
     - 记录快照
     - 触发日终结转
     - 运行 analyzers
+    - 返回统一的 BacktestResult
     """
 
     def __init__(
@@ -35,7 +37,7 @@ class BacktestEngine:
         self.analyzers = analyzers or []
         self.analysis_results: dict = {}
 
-    def run(self) -> Portfolio:
+    def run(self) -> BacktestResult:
         self.strategy.on_start()
 
         while not self.feed.eof():
@@ -76,4 +78,8 @@ class BacktestEngine:
         for analyzer in self.analyzers:
             self.analysis_results[analyzer.name] = analyzer.analyze(self.portfolio)
 
-        return self.portfolio
+        # 10. 返回正式结果对象
+        return BacktestResult(
+            portfolio=self.portfolio,
+            analysis=self.analysis_results
+        )
