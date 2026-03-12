@@ -1,7 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="ChangeListManager">
-    <list default="true" id="1f7eba96-08a4-44fb-b17d-9148fe12bbad" name="Changes" comment="支持指标计算" />
+    <list default="true" id="1f7eba96-08a4-44fb-b17d-9148fe12bbad" name="Changes" comment="添加更多指标">
+      <change afterPath="$PROJECT_DIR$/requirements.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/aquant/core/engine.py" beforeDir="false" afterPath="$PROJECT_DIR$/aquant/core/engine.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/aquant/core/result.py" beforeDir="false" afterPath="$PROJECT_DIR$/aquant/core/result.py" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -52,6 +57,9 @@
     "Python tests.Python tests for tests.test_matcher_and_validator.test_paused_bar_should_not_match_any_order.executor": "Run",
     "Python tests.Python tests for tests.test_matcher_and_validator.test_validator_should_reject_invalid_lot_size.executor": "Run",
     "Python tests.Python tests for tests.test_matcher_and_validator.test_validator_should_reject_limit_order_without_price.executor": "Run",
+    "Python tests.Python tests for tests.test_more_indicators.test_atr_should_return_positive_value.executor": "Run",
+    "Python tests.Python tests for tests.test_more_indicators.test_ema_should_return_values.executor": "Run",
+    "Python tests.Python tests for tests.test_more_indicators.test_rsi_should_be_between_0_and_100.executor": "Run",
     "Python tests.Python tests for tests.test_result_object.test_backtest_result_summary.executor": "Run",
     "Python tests.Python tests for tests.test_result_object.test_backtest_result_to_dict.executor": "Run",
     "Python tests.Python tests for tests.test_smoke.test_smoke_backtest_runs.executor": "Run",
@@ -60,6 +68,7 @@
     "Python tests.Python tests for tests.test_strategy_target_orders.test_order_target_value_should_generate_buy_order.executor": "Run",
     "Python tests.Python tests for tests.test_strategy_target_orders.test_order_target_value_should_generate_sell_order_based_on_sellable_qty.executor": "Run",
     "Python tests.Python tests for tests.test_strategy_target_orders.test_round_down_to_lot.executor": "Run",
+    "Python.atr.executor": "Run",
     "Python.backtest.executor": "Run",
     "Python.bar.executor": "Run",
     "Python.base.executor": "Run",
@@ -78,52 +87,39 @@
     "Python.position.executor": "Run",
     "Python.rebalance_strategy.executor": "Run",
     "Python.returns.executor": "Run",
+    "Python.rsi.executor": "Run",
     "Python.run_dataline_demo.executor": "Run",
     "Python.run_demo.executor": "Run",
+    "Python.run_ema_demo.executor": "Run",
+    "Python.run_factor_report_demo.executor": "Run",
     "Python.run_factor_score_demo.executor": "Run",
     "Python.run_indicator_demo.executor": "Run",
     "Python.run_rebalance_demo.executor": "Run",
     "Python.run_sma_demo.executor": "Run",
+    "Python.run_small_cap_csv_demo (1).executor": "Run",
+    "Python.run_small_cap_csv_demo.executor": "Run",
+    "Python.run_small_cap_demo.executor": "Run",
     "Python.run_t1_demo.executor": "Run",
     "Python.sma.executor": "Run",
     "Python.trades.executor": "Run",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
     "RunOnceActivity.git.unshallow": "true",
-    "git-widget-placeholder": "main"
+    "git-widget-placeholder": "main",
+    "last_opened_file_path": "/Users/xu/Developer/AQuant"
   }
 }]]></component>
   <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$" />
+    </key>
     <key name="MoveFile.RECENT_KEYS">
       <recent name="$PROJECT_DIR$/tests" />
       <recent name="$PROJECT_DIR$/aquant/examples" />
     </key>
   </component>
-  <component name="RunManager" selected="Python tests.Python tests for tests.test_more_indicators.test_ema_should_return_values">
-    <configuration name="atr" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
-      <module name="AQuant" />
-      <option name="ENV_FILES" value="" />
-      <option name="INTERPRETER_OPTIONS" value="" />
-      <option name="PARENT_ENVS" value="true" />
-      <envs>
-        <env name="PYTHONUNBUFFERED" value="1" />
-      </envs>
-      <option name="SDK_HOME" value="" />
-      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/aquant/indicators" />
-      <option name="IS_MODULE_SDK" value="true" />
-      <option name="ADD_CONTENT_ROOTS" value="true" />
-      <option name="ADD_SOURCE_ROOTS" value="true" />
-      <option name="RUN_TOOL" value="" />
-      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/aquant/indicators/atr.py" />
-      <option name="PARAMETERS" value="" />
-      <option name="SHOW_COMMAND_LINE" value="false" />
-      <option name="EMULATE_TERMINAL" value="false" />
-      <option name="MODULE_MODE" value="false" />
-      <option name="REDIRECT_INPUT" value="false" />
-      <option name="INPUT_FILE" value="" />
-      <method v="2" />
-    </configuration>
-    <configuration name="run_ema_demo" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+  <component name="RunManager" selected="Python.run_small_cap_csv_demo (1)">
+    <configuration name="run_factor_report_demo" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="AQuant" />
       <option name="ENV_FILES" value="" />
       <option name="INTERPRETER_OPTIONS" value="" />
@@ -137,7 +133,7 @@
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
       <option name="RUN_TOOL" value="" />
-      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/aquant/examples/run_ema_demo.py" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/aquant/examples/run_factor_report_demo.py" />
       <option name="PARAMETERS" value="" />
       <option name="SHOW_COMMAND_LINE" value="false" />
       <option name="EMULATE_TERMINAL" value="false" />
@@ -146,20 +142,73 @@
       <option name="INPUT_FILE" value="" />
       <method v="2" />
     </configuration>
-    <configuration name="Python tests for tests.test_more_indicators.test_atr_should_return_positive_value" type="tests" factoryName="Autodetect" temporary="true" nameIsGenerated="true">
+    <configuration name="run_small_cap_csv_demo (1)" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="AQuant" />
       <option name="ENV_FILES" value="" />
       <option name="INTERPRETER_OPTIONS" value="" />
       <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
       <option name="SDK_HOME" value="" />
-      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/demo1" />
       <option name="IS_MODULE_SDK" value="true" />
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
       <option name="RUN_TOOL" value="" />
-      <option name="_new_additionalArguments" value="&quot;&quot;" />
-      <option name="_new_target" value="&quot;tests.test_more_indicators.test_atr_should_return_positive_value&quot;" />
-      <option name="_new_targetType" value="&quot;PYTHON&quot;" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/demo1/run_small_cap_csv_demo.py" />
+      <option name="PARAMETERS" value="" />
+      <option name="SHOW_COMMAND_LINE" value="false" />
+      <option name="EMULATE_TERMINAL" value="false" />
+      <option name="MODULE_MODE" value="false" />
+      <option name="REDIRECT_INPUT" value="false" />
+      <option name="INPUT_FILE" value="" />
+      <method v="2" />
+    </configuration>
+    <configuration name="run_small_cap_csv_demo" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+      <module name="AQuant" />
+      <option name="ENV_FILES" value="" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
+      <option name="SDK_HOME" value="" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/aquant_smallcap_csv_demo_package" />
+      <option name="IS_MODULE_SDK" value="true" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <option name="RUN_TOOL" value="" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/aquant_smallcap_csv_demo_package/run_small_cap_csv_demo.py" />
+      <option name="PARAMETERS" value="" />
+      <option name="SHOW_COMMAND_LINE" value="false" />
+      <option name="EMULATE_TERMINAL" value="false" />
+      <option name="MODULE_MODE" value="false" />
+      <option name="REDIRECT_INPUT" value="false" />
+      <option name="INPUT_FILE" value="" />
+      <method v="2" />
+    </configuration>
+    <configuration name="run_small_cap_demo" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+      <module name="AQuant" />
+      <option name="ENV_FILES" value="" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
+      <option name="SDK_HOME" value="" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/aquant/examples/demo" />
+      <option name="IS_MODULE_SDK" value="true" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <option name="RUN_TOOL" value="" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/aquant/examples/demo/run_small_cap_demo.py" />
+      <option name="PARAMETERS" value="" />
+      <option name="SHOW_COMMAND_LINE" value="false" />
+      <option name="EMULATE_TERMINAL" value="false" />
+      <option name="MODULE_MODE" value="false" />
+      <option name="REDIRECT_INPUT" value="false" />
+      <option name="INPUT_FILE" value="" />
       <method v="2" />
     </configuration>
     <configuration name="Python tests for tests.test_more_indicators.test_ema_should_return_values" type="tests" factoryName="Autodetect" temporary="true" nameIsGenerated="true">
@@ -178,29 +227,13 @@
       <option name="_new_targetType" value="&quot;PYTHON&quot;" />
       <method v="2" />
     </configuration>
-    <configuration name="Python tests for tests.test_more_indicators.test_rsi_should_be_between_0_and_100" type="tests" factoryName="Autodetect" temporary="true" nameIsGenerated="true">
-      <module name="AQuant" />
-      <option name="ENV_FILES" value="" />
-      <option name="INTERPRETER_OPTIONS" value="" />
-      <option name="PARENT_ENVS" value="true" />
-      <option name="SDK_HOME" value="" />
-      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
-      <option name="IS_MODULE_SDK" value="true" />
-      <option name="ADD_CONTENT_ROOTS" value="true" />
-      <option name="ADD_SOURCE_ROOTS" value="true" />
-      <option name="RUN_TOOL" value="" />
-      <option name="_new_additionalArguments" value="&quot;&quot;" />
-      <option name="_new_target" value="&quot;tests.test_more_indicators.test_rsi_should_be_between_0_and_100&quot;" />
-      <option name="_new_targetType" value="&quot;PYTHON&quot;" />
-      <method v="2" />
-    </configuration>
     <recent_temporary>
       <list>
+        <item itemvalue="Python.run_small_cap_csv_demo (1)" />
+        <item itemvalue="Python.run_factor_report_demo" />
+        <item itemvalue="Python.run_small_cap_csv_demo" />
+        <item itemvalue="Python.run_small_cap_demo" />
         <item itemvalue="Python tests.Python tests for tests.test_more_indicators.test_ema_should_return_values" />
-        <item itemvalue="Python tests.Python tests for tests.test_more_indicators.test_rsi_should_be_between_0_and_100" />
-        <item itemvalue="Python tests.Python tests for tests.test_more_indicators.test_atr_should_return_positive_value" />
-        <item itemvalue="Python.run_ema_demo" />
-        <item itemvalue="Python.atr" />
       </list>
     </recent_temporary>
   </component>
@@ -315,7 +348,15 @@
       <option name="project" value="LOCAL" />
       <updated>1773334869214</updated>
     </task>
-    <option name="localTasksCounter" value="13" />
+    <task id="LOCAL-00013" summary="添加更多指标">
+      <option name="closed" value="true" />
+      <created>1773335300676</created>
+      <option name="number" value="00013" />
+      <option name="presentableId" value="LOCAL-00013" />
+      <option name="project" value="LOCAL" />
+      <updated>1773335300676</updated>
+    </task>
+    <option name="localTasksCounter" value="14" />
     <servers />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
@@ -342,7 +383,8 @@
     <MESSAGE value="提升数据访问体验" />
     <MESSAGE value="支持额外字段" />
     <MESSAGE value="支持指标计算" />
-    <option name="LAST_COMMIT_MESSAGE" value="支持指标计算" />
+    <MESSAGE value="添加更多指标" />
+    <option name="LAST_COMMIT_MESSAGE" value="添加更多指标" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>

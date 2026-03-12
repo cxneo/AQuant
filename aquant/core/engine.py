@@ -81,5 +81,6 @@ class BacktestEngine:
 
         return BacktestResult(
             portfolio=self.portfolio,
-            analysis=self.analysis_results
+            analysis=self.analysis_results,
+            context=self.strategy.context,
         )
