@@ -5,18 +5,11 @@ class DataLine:
     """
     字段代理对象。
 
-    用来表示某个 symbol 的某个 field 对应的一条“时间序列线”。
+    表示某个 symbol 的某个 field 对应的一条“时间序列线”。
 
-    示例：
-        close = context.data.line("600000.SH", "close")
-        close[0]    # 当前值
-        close[-1]   # 前一根值
-        close.get(5)  # 最近5个值
-
-    设计说明：
-    - 这是向 backtrader 的 lines 风格靠拢的一步
-    - 但当前仍然基于 Context 的 bar_history 实现
-    - 暂时不做复杂运算符重载，只先支持访问
+    支持两类字段来源：
+    1. Bar 原生字段：close, open, volume, prev_close ...
+    2. Context.extra_history 中的扩展字段：market_cap, industry, factor_score ...
     """
 
     def __init__(self, context, symbol: str, field: str):
@@ -24,65 +17,87 @@ class DataLine:
         self.symbol = symbol
         self.field = field
 
-    def _get_bar_field(self, bar: Bar):
+    def _is_bar_field(self) -> bool:
         """
-        从单个 bar 上读取字段值。
+        判断该字段是否属于 Bar 原生字段。
         """
-        if not hasattr(bar, self.field):
-            raise AttributeError(f"Bar has no field '{self.field}'")
-        return getattr(bar, self.field)
+        return self.field in getattr(Bar, "__annotations__", {})
+
+    def _get_value_at_index(self, actual_index: int):
+        """
+        根据实际索引读取对应值。
+        """
+        if self._is_bar_field():
+            bars = self.context.bar_history.get(self.symbol, [])
+            if actual_index < 0 or actual_index >= len(bars):
+                return None
+
+            bar = bars[actual_index]
+            return getattr(bar, self.field)
+
+        # 否则认为是扩展字段
+        values = self.context.extra_history.get(self.symbol, {}).get(self.field, [])
+        if actual_index < 0 or actual_index >= len(values):
+            return None
+
+        return values[actual_index]
+
+    def _get_series_length(self) -> int:
+        """
+        获取该字段序列长度。
+
+        对原生字段，使用 bar_history 长度。
+        对扩展字段，使用对应 extra_history[field] 长度。
+        """
+        if self._is_bar_field():
+            return len(self.context.bar_history.get(self.symbol, []))
+
+        return len(self.context.extra_history.get(self.symbol, {}).get(self.field, []))
 
     def __getitem__(self, idx: int):
         """
         支持 line[index] 形式访问。
 
         约定：
-        - [0]  表示当前 bar
-        - [-1] 表示前一根 bar
-        - [-2] 表示前两根 bar
-
-        说明：
-        当前我们不支持正数 [1] 表示未来，因为回测里未来数据不应被访问。
+        - [0]  表示当前值
+        - [-1] 表示前一根
+        - [-2] 表示前两根
         """
-        bars = self.context.bar_history.get(self.symbol, [])
-        if not bars:
+        series_len = self._get_series_length()
+        if series_len == 0:
             return None
 
         if idx > 0:
             raise IndexError("Positive index is not supported for DataLine. Use 0 or negative indices.")
 
-        actual_index = len(bars) - 1 + idx
-        if actual_index < 0 or actual_index >= len(bars):
-            return None
-
-        return self._get_bar_field(bars[actual_index])
+        actual_index = series_len - 1 + idx
+        return self._get_value_at_index(actual_index)
 
     def get(self, size: int) -> list:
         """
         获取最近 size 个值，按时间从旧到新返回。
-
-        示例：
-            close.get(3) -> [older, ..., latest]
         """
         if size <= 0:
             return []
 
-        bars = self.context.bar_history.get(self.symbol, [])[-size:]
-        return [self._get_bar_field(bar) for bar in bars]
+        series_len = self._get_series_length()
+        if series_len == 0:
+            return []
+
+        start = max(0, series_len - size)
+        return [self._get_value_at_index(i) for i in range(start, series_len)]
 
 
 class DataSymbolView:
     """
     单标的数据视图代理。
 
-    目标：
-    让策略可以写出更像 backtrader 的访问方式，例如：
+    示例：
         d = context.data.symbol("600000.SH")
         d.close[0]
         d.close.get(20)
-        d.prev_close[0]
-
-    它通过 __getattr__ 动态返回 DataLine。
+        d.market_cap[0]
+        d.factor_score.get(5)
     """
 
     def __init__(self, context, symbol: str):
@@ -90,9 +105,6 @@ class DataSymbolView:
         self.symbol = symbol
 
     def __getattr__(self, field: str):
-        """
-        动态把字段访问转成 DataLine。
-        """
         return DataLine(self.context, self.symbol, field)
 
 
@@ -100,7 +112,7 @@ class DataPortal:
     """
     数据访问层。
 
-    当前支持三种使用方式：
+    支持三种使用方式：
 
     1) 查询式：
         current(symbol, field)
@@ -112,59 +124,64 @@ class DataPortal:
 
     3) symbol 视图风格：
         symbol("600000.SH").close[0]
-        symbol("600000.SH").close.get(20)
-
-    当前字段主要来自 Bar 对象，例如：
-    - open
-    - high
-    - low
-    - close
-    - volume
-    - prev_close
-    - paused
-    - amount
-
-    未来可以扩展到：
-    - market_cap
-    - factor_xxx
-    - fundamentals
+        symbol("600000.SH").market_cap[0]
     """
 
     def __init__(self, context):
         self.context = context
 
-    def _get_bar_field(self, bar: Bar, field: str):
-        """
-        从单个 bar 上读取字段。
-        """
-        if not hasattr(bar, field):
-            raise AttributeError(f"Bar has no field '{field}'")
-        return getattr(bar, field)
-
     def current(self, symbol: str, field: str):
         """
-        获取某个标的当前最新一个字段值。
+        获取当前最新一个字段值。
         """
-        latest_bar = self.context.latest_bar(symbol)
-        if latest_bar is None:
-            return None
-        return self._get_bar_field(latest_bar, field)
+        return self.line(symbol, field)[0]
 
     def history(self, symbol: str, field: str, n: int) -> list:
         """
-        获取某个标的最近 n 根 bar 的某个字段值列表。
+        获取最近 n 个字段值。
         """
-        bars = self.context.history(symbol, n)
-        return [self._get_bar_field(bar, field) for bar in bars]
+        return self.line(symbol, field).get(n)
 
     def line(self, symbol: str, field: str) -> DataLine:
-        """
-        返回某个 symbol + field 对应的 DataLine。
-        """
         return DataLine(self.context, symbol, field)
 
     def symbol(self, symbol: str) -> DataSymbolView:
-        """
-        返回某个 symbol 的字段代理视图。
-        """
         return DataSymbolView(self.context, symbol)
+
+if __name__ == "__main__":
+    from datetime import datetime
+    from aquant.core.context import Context
+    from aquant.portfolio.portfolio import Portfolio
+    from aquant.data.bar import Bar
+
+    portfolio = Portfolio(initial_cash=100000)
+    context = Context(portfolio=portfolio)
+
+    context.update_bars(datetime(2024, 1, 2), [
+        Bar(datetime(2024, 1, 2), "600000.SH", 10.0, 10.2, 9.9, 10.0, 100000, prev_close=9.8)
+    ])
+    context.update_extra_data(datetime(2024, 1, 2), {
+        "600000.SH": {
+            "market_cap": 1000,
+            "industry": "bank",
+            "factor_score": 0.8,
+        }
+    })
+
+    context.update_bars(datetime(2024, 1, 3), [
+        Bar(datetime(2024, 1, 3), "600000.SH", 10.1, 10.3, 10.0, 10.2, 120000, prev_close=10.0)
+    ])
+    context.update_extra_data(datetime(2024, 1, 3), {
+        "600000.SH": {
+            "market_cap": 1100,
+            "industry": "bank",
+            "factor_score": 0.9,
+        }
+    })
+
+    d = context.data.symbol("600000.SH")
+
+    print("close[0]:", d.close[0])
+    print("market_cap[0]:", d.market_cap[0])
+    print("industry[0]:", d.industry[0])
+    print("factor_score.get(2):", d.factor_score.get(2))

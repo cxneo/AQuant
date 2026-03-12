@@ -11,7 +11,7 @@ class BacktestEngine:
 
     职责：
     - 推进数据
-    - 更新 context
+    - 更新 context（bars + extra_data）
     - 驱动策略
     - 提交订单
     - 撮合成交
@@ -19,7 +19,7 @@ class BacktestEngine:
     - 记录快照
     - 触发日终结转
     - 运行 analyzers
-    - 返回统一的 BacktestResult
+    - 返回 BacktestResult
     """
 
     def __init__(
@@ -43,9 +43,11 @@ class BacktestEngine:
         while not self.feed.eof():
             bars = self.feed.next_bars()
             dt = self.feed.current_dt()
+            extra_data = self.feed.current_extra_data()
 
-            # 1. 更新 context 历史缓存
+            # 1. 更新 context：bars + extra_data
             self.strategy.context.update_bars(dt, bars)
+            self.strategy.context.update_extra_data(dt, extra_data)
 
             # 2. 更新账户中的最新价格
             for bar in bars:
@@ -74,11 +76,9 @@ class BacktestEngine:
 
         self.strategy.on_finish()
 
-        # 9. 统一运行 analyzers
         for analyzer in self.analyzers:
             self.analysis_results[analyzer.name] = analyzer.analyze(self.portfolio)
 
-        # 10. 返回正式结果对象
         return BacktestResult(
             portfolio=self.portfolio,
             analysis=self.analysis_results
