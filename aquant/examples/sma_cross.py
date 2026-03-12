@@ -7,6 +7,8 @@ class SmaCrossStrategy(Strategy):
 
     - 短均线上穿长均线：买入
     - 短均线下穿长均线：卖出
+
+    当前版本使用 DataLine / DataSymbolView 风格访问数据。
     """
 
     def __init__(
@@ -23,12 +25,11 @@ class SmaCrossStrategy(Strategy):
         self.long_window = long_window
 
     def on_bars(self, dt, bars, portfolio):
-        history = self.context.history(self.target_symbol, self.long_window)
+        d = self.context.data.symbol(self.target_symbol)
+        closes = d.close.get(self.long_window)
 
-        if len(history) < self.long_window:
+        if len(closes) < self.long_window:
             return
-
-        closes = [bar.close for bar in history]
 
         short_ma = sum(closes[-self.short_window:]) / self.short_window
         long_ma = sum(closes[-self.long_window:]) / self.long_window

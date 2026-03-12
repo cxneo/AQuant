@@ -1,5 +1,6 @@
 from collections import defaultdict
 from aquant.data.bar import Bar
+from aquant.data.portal import DataPortal
 from aquant.portfolio.portfolio import Portfolio
 
 
@@ -12,21 +13,18 @@ class Context:
     - 维护历史 bar 缓存
     - 记录当前时间
     - 提供账户引用
-
-    未来可以继续扩展：
-    - universe
-    - factor 数据
-    - 参数配置
-    - 交易日历
-    - 日志器
+    - 提供统一数据访问层 context.data
     """
 
     def __init__(self, portfolio: Portfolio):
         self.portfolio = portfolio
         self.current_dt = None
 
-        # 使用 defaultdict(list) 存储每个 symbol 的历史 bars
+        # 每个 symbol 对应的历史 bars
         self.bar_history: dict[str, list[Bar]] = defaultdict(list)
+
+        # 数据访问层
+        self.data = DataPortal(context=self)
 
     def update_bars(self, dt, bars: list[Bar]) -> None:
         """
@@ -39,8 +37,6 @@ class Context:
     def history(self, symbol: str, n: int) -> list[Bar]:
         """
         获取某个标的最近 n 根 bar。
-
-        如果历史不足 n 根，则返回当前已有的全部。
         """
         return self.bar_history.get(symbol, [])[-n:]
 
@@ -62,15 +58,25 @@ if __name__ == "__main__":
     portfolio = Portfolio(initial_cash=100000)
     context = Context(portfolio=portfolio)
 
-    bars = [
-        Bar(datetime(2024, 1, 2), "600000.SH", 10, 10.5, 9.8, 10.2, 100000, prev_close=10.0),
-        Bar(datetime(2024, 1, 3), "600000.SH", 10.3, 10.8, 10.1, 10.7, 120000, prev_close=10.2),
-    ]
+    context.update_bars(datetime(2024, 1, 2), [
+        Bar(datetime(2024, 1, 2), "600000.SH", 10.0, 10.2, 9.9, 10.0, 100000, prev_close=9.8)
+    ])
+    context.update_bars(datetime(2024, 1, 3), [
+        Bar(datetime(2024, 1, 3), "600000.SH", 10.1, 10.3, 10.0, 10.2, 120000, prev_close=10.0)
+    ])
 
-    context.update_bars(datetime(2024, 1, 2), [bars[0]])
-    context.update_bars(datetime(2024, 1, 3), [bars[1]])
+    # 查询式
+    print("current close:", context.data.current("600000.SH", "close"))
+    print("history close:", context.data.history("600000.SH", "close", 2))
 
-    print("当前时间:", context.current_dt)
-    print("最近1根:", context.history("600000.SH", 1))
-    print("最近2根:", context.history("600000.SH", 2))
-    print("最新bar:", context.latest_bar("600000.SH"))
+    # line 风格
+    close_line = context.data.line("600000.SH", "close")
+    print("close[0]:", close_line[0])
+    print("close[-1]:", close_line[-1])
+    print("close.get(2):", close_line.get(2))
+
+    # symbol 视图风格
+    d = context.data.symbol("600000.SH")
+    print("d.close[0]:", d.close[0])
+    print("d.prev_close[0]:", d.prev_close[0])
+    print("d.volume.get(2):", d.volume.get(2))

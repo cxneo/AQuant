@@ -1,16 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="ChangeListManager">
-    <list default="true" id="1f7eba96-08a4-44fb-b17d-9148fe12bbad" name="Changes" comment="让回测运行的输出成为一个正式的、一致的、可扩展的对象">
-      <change afterPath="$PROJECT_DIR$/tests/test_config_objects.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tests/test_strategy_params_style.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/说明/step8.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/aquant/broker/commission.py" beforeDir="false" afterPath="$PROJECT_DIR$/aquant/broker/commission.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/aquant/examples/buy_and_hold.py" beforeDir="false" afterPath="$PROJECT_DIR$/aquant/examples/buy_and_hold.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/aquant/examples/rebalance_strategy.py" beforeDir="false" afterPath="$PROJECT_DIR$/aquant/examples/rebalance_strategy.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/aquant/examples/run_sma_demo.py" beforeDir="false" afterPath="$PROJECT_DIR$/aquant/examples/run_sma_demo.py" afterDir="false" />
+    <list default="true" id="1f7eba96-08a4-44fb-b17d-9148fe12bbad" name="Changes" comment="统一配置行为">
+      <change afterPath="$PROJECT_DIR$/aquant/data/portal.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/aquant/examples/dataline_demo.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/aquant/examples/run_dataline_demo.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/tests/test_data_line.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/说明/step9.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/aquant/core/context.py" beforeDir="false" afterPath="$PROJECT_DIR$/aquant/core/context.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/aquant/examples/sma_cross.py" beforeDir="false" afterPath="$PROJECT_DIR$/aquant/examples/sma_cross.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/aquant/strategy/base.py" beforeDir="false" afterPath="$PROJECT_DIR$/aquant/strategy/base.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -49,6 +47,9 @@
     "Python tests.Python tests for tests.test_config_objects.test_commission_model_with_config.executor": "Run",
     "Python tests.Python tests for tests.test_context_and_bar.test_cn_stock_rule_should_use_prev_close_for_price_limits.executor": "Run",
     "Python tests.Python tests for tests.test_context_and_bar.test_context_should_store_bar_history.executor": "Run",
+    "Python tests.Python tests for tests.test_data_line.test_data_line_index_and_get.executor": "Run",
+    "Python tests.Python tests for tests.test_data_line.test_data_line_should_return_none_when_not_enough_history.executor": "Run",
+    "Python tests.Python tests for tests.test_data_line.test_data_symbol_view.executor": "Run",
     "Python tests.Python tests for tests.test_matcher_and_validator.test_limit_order_should_match_when_price_in_bar_range.executor": "Run",
     "Python tests.Python tests for tests.test_matcher_and_validator.test_limit_order_should_not_match_when_price_outside_bar_range.executor": "Run",
     "Python tests.Python tests for tests.test_matcher_and_validator.test_paused_bar_should_not_match_any_order.executor": "Run",
@@ -78,6 +79,7 @@
     "Python.position.executor": "Run",
     "Python.rebalance_strategy.executor": "Run",
     "Python.returns.executor": "Run",
+    "Python.run_dataline_demo.executor": "Run",
     "Python.run_demo.executor": "Run",
     "Python.run_rebalance_demo.executor": "Run",
     "Python.run_sma_demo.executor": "Run",
@@ -95,8 +97,31 @@
       <recent name="$PROJECT_DIR$/aquant/examples" />
     </key>
   </component>
-  <component name="RunManager" selected="Python tests.Python tests for tests.test_strategy_params_style.test_strategy_should_define_its_own_params">
-    <configuration name="run_sma_demo" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+  <component name="RunManager" selected="Python tests.Python tests for tests.test_data_line.test_data_line_index_and_get">
+    <configuration name="context" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+      <module name="AQuant" />
+      <option name="ENV_FILES" value="" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
+      <option name="SDK_HOME" value="" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/aquant/core" />
+      <option name="IS_MODULE_SDK" value="true" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <option name="RUN_TOOL" value="" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/aquant/core/context.py" />
+      <option name="PARAMETERS" value="" />
+      <option name="SHOW_COMMAND_LINE" value="false" />
+      <option name="EMULATE_TERMINAL" value="false" />
+      <option name="MODULE_MODE" value="false" />
+      <option name="REDIRECT_INPUT" value="false" />
+      <option name="INPUT_FILE" value="" />
+      <method v="2" />
+    </configuration>
+    <configuration name="run_dataline_demo" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="AQuant" />
       <option name="ENV_FILES" value="" />
       <option name="INTERPRETER_OPTIONS" value="" />
@@ -110,7 +135,7 @@
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
       <option name="RUN_TOOL" value="" />
-      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/aquant/examples/run_sma_demo.py" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/aquant/examples/run_dataline_demo.py" />
       <option name="PARAMETERS" value="" />
       <option name="SHOW_COMMAND_LINE" value="false" />
       <option name="EMULATE_TERMINAL" value="false" />
@@ -119,7 +144,7 @@
       <option name="INPUT_FILE" value="" />
       <method v="2" />
     </configuration>
-    <configuration name="Python tests for tests.test_config_objects.test_backtest_config" type="tests" factoryName="Autodetect" temporary="true" nameIsGenerated="true">
+    <configuration name="Python tests for tests.test_data_line.test_data_line_index_and_get" type="tests" factoryName="Autodetect" temporary="true" nameIsGenerated="true">
       <module name="AQuant" />
       <option name="ENV_FILES" value="" />
       <option name="INTERPRETER_OPTIONS" value="" />
@@ -131,11 +156,11 @@
       <option name="ADD_SOURCE_ROOTS" value="true" />
       <option name="RUN_TOOL" value="" />
       <option name="_new_additionalArguments" value="&quot;&quot;" />
-      <option name="_new_target" value="&quot;tests.test_config_objects.test_backtest_config&quot;" />
+      <option name="_new_target" value="&quot;tests.test_data_line.test_data_line_index_and_get&quot;" />
       <option name="_new_targetType" value="&quot;PYTHON&quot;" />
       <method v="2" />
     </configuration>
-    <configuration name="Python tests for tests.test_config_objects.test_broker_config" type="tests" factoryName="Autodetect" temporary="true" nameIsGenerated="true">
+    <configuration name="Python tests for tests.test_data_line.test_data_line_should_return_none_when_not_enough_history" type="tests" factoryName="Autodetect" temporary="true" nameIsGenerated="true">
       <module name="AQuant" />
       <option name="ENV_FILES" value="" />
       <option name="INTERPRETER_OPTIONS" value="" />
@@ -147,11 +172,11 @@
       <option name="ADD_SOURCE_ROOTS" value="true" />
       <option name="RUN_TOOL" value="" />
       <option name="_new_additionalArguments" value="&quot;&quot;" />
-      <option name="_new_target" value="&quot;tests.test_config_objects.test_broker_config&quot;" />
+      <option name="_new_target" value="&quot;tests.test_data_line.test_data_line_should_return_none_when_not_enough_history&quot;" />
       <option name="_new_targetType" value="&quot;PYTHON&quot;" />
       <method v="2" />
     </configuration>
-    <configuration name="Python tests for tests.test_config_objects.test_commission_model_with_config" type="tests" factoryName="Autodetect" temporary="true" nameIsGenerated="true">
+    <configuration name="Python tests for tests.test_data_line.test_data_symbol_view" type="tests" factoryName="Autodetect" temporary="true" nameIsGenerated="true">
       <module name="AQuant" />
       <option name="ENV_FILES" value="" />
       <option name="INTERPRETER_OPTIONS" value="" />
@@ -163,33 +188,17 @@
       <option name="ADD_SOURCE_ROOTS" value="true" />
       <option name="RUN_TOOL" value="" />
       <option name="_new_additionalArguments" value="&quot;&quot;" />
-      <option name="_new_target" value="&quot;tests.test_config_objects.test_commission_model_with_config&quot;" />
-      <option name="_new_targetType" value="&quot;PYTHON&quot;" />
-      <method v="2" />
-    </configuration>
-    <configuration name="Python tests for tests.test_strategy_params_style.test_strategy_should_define_its_own_params" type="tests" factoryName="Autodetect" temporary="true" nameIsGenerated="true">
-      <module name="AQuant" />
-      <option name="ENV_FILES" value="" />
-      <option name="INTERPRETER_OPTIONS" value="" />
-      <option name="PARENT_ENVS" value="true" />
-      <option name="SDK_HOME" value="" />
-      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
-      <option name="IS_MODULE_SDK" value="true" />
-      <option name="ADD_CONTENT_ROOTS" value="true" />
-      <option name="ADD_SOURCE_ROOTS" value="true" />
-      <option name="RUN_TOOL" value="" />
-      <option name="_new_additionalArguments" value="&quot;&quot;" />
-      <option name="_new_target" value="&quot;tests.test_strategy_params_style.test_strategy_should_define_its_own_params&quot;" />
+      <option name="_new_target" value="&quot;tests.test_data_line.test_data_symbol_view&quot;" />
       <option name="_new_targetType" value="&quot;PYTHON&quot;" />
       <method v="2" />
     </configuration>
     <recent_temporary>
       <list>
-        <item itemvalue="Python tests.Python tests for tests.test_strategy_params_style.test_strategy_should_define_its_own_params" />
-        <item itemvalue="Python tests.Python tests for tests.test_config_objects.test_backtest_config" />
-        <item itemvalue="Python tests.Python tests for tests.test_config_objects.test_broker_config" />
-        <item itemvalue="Python tests.Python tests for tests.test_config_objects.test_commission_model_with_config" />
-        <item itemvalue="Python.run_sma_demo" />
+        <item itemvalue="Python tests.Python tests for tests.test_data_line.test_data_line_index_and_get" />
+        <item itemvalue="Python tests.Python tests for tests.test_data_line.test_data_symbol_view" />
+        <item itemvalue="Python tests.Python tests for tests.test_data_line.test_data_line_should_return_none_when_not_enough_history" />
+        <item itemvalue="Python.run_dataline_demo" />
+        <item itemvalue="Python.context" />
       </list>
     </recent_temporary>
   </component>
@@ -272,7 +281,15 @@
       <option name="project" value="LOCAL" />
       <updated>1773331931616</updated>
     </task>
-    <option name="localTasksCounter" value="9" />
+    <task id="LOCAL-00009" summary="统一配置行为">
+      <option name="closed" value="true" />
+      <created>1773332924028</created>
+      <option name="number" value="00009" />
+      <option name="presentableId" value="LOCAL-00009" />
+      <option name="project" value="LOCAL" />
+      <updated>1773332924028</updated>
+    </task>
+    <option name="localTasksCounter" value="10" />
     <servers />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
@@ -295,7 +312,8 @@
     <MESSAGE value="aquant/strategy/base.py&#10;新增一个示例策略 aquant/examples/rebalance_strategy.py&#10;新增演示脚本 run_rebalance_demo.py&#10;新增测试 tests/test_strategy_target_orders.py" />
     <MESSAGE value="完成：&#10;收益分析&#10;回撤分析&#10;交易统计分析" />
     <MESSAGE value="让回测运行的输出成为一个正式的、一致的、可扩展的对象" />
-    <option name="LAST_COMMIT_MESSAGE" value="让回测运行的输出成为一个正式的、一致的、可扩展的对象" />
+    <MESSAGE value="统一配置行为" />
+    <option name="LAST_COMMIT_MESSAGE" value="统一配置行为" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
